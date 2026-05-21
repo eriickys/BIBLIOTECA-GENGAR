@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca Gengar</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/gif" href="GengarGif.gif">
+<style>
+body{margin:0;font-family:'UnifrakturCook',cursive;color:#f3e8ff;min-height:100vh;background:radial-gradient(circle at top,#3b0764 0%,#1e0033 35%,#0b0014 70%,#000 100%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 20%, rgba(168,85,247,.06), transparent 30%),radial-gradient(circle at 80% 30%, rgba(126,34,206,.05), transparent 28%),linear-gradient(to bottom, transparent 0%, transparent 22%, rgba(50,25,8,.22) 22%, rgba(50,25,8,.22) 24%, transparent 24%, transparent 48%, rgba(50,25,8,.22) 48%, rgba(50,25,8,.22) 50%, transparent 50%, transparent 74%, rgba(50,25,8,.22) 74%, rgba(50,25,8,.22) 76%, transparent 76%)}
+header,main{position:relative;z-index:2}
+header{text-align:center;padding:24px;font-family:'Cinzel Decorative',serif;font-size:2.3rem;color:#d8b4fe;text-shadow:0 0 15px #6d28d9}
+main{max-width:1100px;margin:auto;padding:20px}.section{display:none}.active{display:block}
+.home-box,.story-page,#formulario,.book,.top-bar{background:rgba(30,10,50,.92);border:1px solid rgba(168,85,247,.25);box-shadow:0 0 25px rgba(109,40,217,.18);border-radius:16px}
+.home-box,.story-page{text-align:center;padding:25px}
+.home-img,.story-cover{width:250px;border-radius:12px;margin-bottom:15px}
+button{padding:8px 14px;background:#4c1d95;border:1px solid #a855f7;color:#f5edff;cursor:pointer;border-radius:8px;margin:5px}
+#formulario{margin:20px 0;padding:20px}
+#formulario input,#formulario textarea,#busca,#categoria,#genero,#fonte,#filtroStatus{width:100%;margin:10px 0;padding:12px;background:#140021;color:#eee;border:1px solid #7e22ce;box-sizing:border-box;border-radius:8px;font-size:16px}
+#formulario textarea{min-height:300px;resize:vertical}
+.top-bar{padding:15px;margin:15px 0}
+#contador{margin-top:8px;color:#d8b4fe}
+#lista,#listaAcervo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+#listaAcervo{margin-top:20px}
+.book,.acervo-card{display:flex;align-items:center;gap:15px;padding:14px;position:relative;min-height:120px}
+.book img,.acervo-card img{width:80px;height:120px;object-fit:cover;border-radius:8px;cursor:pointer}
+.acervo-card{background:rgba(30,10,50,.92);border:1px solid rgba(168,85,247,.25);border-radius:16px}
+.book-info{flex:1;cursor:pointer}.book-info small{display:block;color:#c4b5fd;margin-top:6px}
+.book-actions{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.action-btn{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:18px;border-radius:50%;cursor:pointer;background:rgba(20,0,33,.95);border:1px solid #7e22ce}
+.favorito{color:#d8b4fe;text-shadow:0 0 8px #a855f7}
+.story-text{text-align:left;white-space:pre-line;margin-top:20px}
+.story-layout{display:flex;align-items:flex-start;gap:30px;margin-top:20px}
+.side-cover{width:220px;min-width:220px;height:320px;object-fit:cover;border:4px solid #7e22ce}
+.story-meta{text-align:left;padding-top:10px}
+.story-meta h2{margin:0 0 10px 0;font-size:2rem}
+.story-meta p{margin:8px 0;font-size:1.1rem}
+
+.story-meta p{margin:8px 0;font-size:1.1rem}
+
+.book, .acervo-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.book:hover, .acervo-card:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 25px rgba(168,85,247,.5);
+}
+
+.book img, .acervo-card img {
+  transition: transform 0.3s ease;
+}
+
+.book img:hover, .acervo-card img:hover {
+  transform: scale(1.1);
+}
+
+.book, .acervo-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#particles{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:0;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<header>Biblioteca Gengar</header>
+
+<main>
+
+<section id="home" class="section active">
+<div class="home-box">
+<img src="https://i.pinimg.com/736x/aa/b5/ab/aab5ab8a106f6690559f53784006a8e6.jpg" class="home-img">
+<h2>👾 Bem-vindo à Biblioteca Sombria</h2>
+<button onclick="mostrar('biblioteca')">Biblioteca</button>
+<button onclick="novaHistoria()">➕ Nova História</button>
+<button onclick="mostrar('acervo'); renderizarAcervo();">Biblioteca Completa</button>
+</div>
+</section>
+
+<section id="acervo" class="section">
+<button onclick="mostrar('home')">⬅️ Voltar</button>
+<h2>🏛️ Biblioteca Completa</h2>
+<div id="listaAcervo"></div>
+</section>
+
+<section id="biblioteca" class="section">
+<button onclick="mostrar('home')">⬅️ Voltar</button>
+
+<div class="top-bar">
+<input id="busca" placeholder="🔎 Buscar..." oninput="renderizarLista()">
+
+<select id="categoria" onchange="renderizarLista()">
+<option value="">📚 Todas categorias</option>
+<option>Terror</option>
+<option>Romance</option>
+<option>Mistério</option>
+<option>Fantasia</option>
+<option>Drama</option>
+<option>Aventura</option>
+</select>
+
+<select id="filtroStatus" onchange="renderizarLista()">
+<option value="">📖 Todos status</option>
+<option value="Completo">🟢 Completo</option>
+<option value="Incompleto">🔴 Incompleto</option>
+</select>
+
+<button onclick="mostrarTodos()">📚 Todos</button>
+<button onclick="mostrarFavoritos()">⭐ Favoritos</button>
+
+<div id="contador"></div>
+</div>
+
+<div id="formulario" style="display:none;">
+<input id="titulo" placeholder="Título">
+
+<select id="genero">
+<option>Terror</option>
+<option>Romance</option>
+<option>Mistério</option>
+<option>Fantasia</option>
+<option>Drama</option>
+<option>Aventura</option>
+</select>
+
+<select id="status">
+<option>Completo</option>
+<option>Incompleto</option>
+</select>
+
+<input type="color" id="corLivro" value="#d8b4fe">
+<span id="previewCor">Prévia da cor</span>
+
+<select id="fonte">
+<option value="'UnifrakturCook', cursive">Gótica</option>
+<option value="Georgia, serif">Clássica</option>
+<option value="'Trebuchet MS', sans-serif">Moderna</option>
+<option value="'Courier New', monospace">Máquina</option>
+</select>
+
+<textarea id="conteudo"></textarea>
+<input type="file" id="imagem">
+
+<button onclick="salvarHistoria()">Salvar</button>
+</div>
+
+<div id="lista"></div>
+</section>
+
+<section id="historia" class="section">
+<div class="story-page">
+<button onclick="mostrar('biblioteca')">⬅️ Voltar</button>
+<button onclick="editarHistoria()">✏️ Editar</button>
+<button onclick="excluirHistoria(historiaAtual)">🗑️ Excluir</button>
+
+<div class="story-layout">
+<img id="storyImagem" class="story-cover side-cover">
+<div class="story-meta">
+<h2 id="storyTitulo"></h2>
+<p id="storyGenero"></p>
+<p id="storyData"></p>
+<p id="storyStatus"></p>
+</div>
+</div>
+
+<p id="storyConteudo" class="story-text"></p>
+</div>
+</section>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let historias = JSON.parse(localStorage.getItem('historias')) || [];
+let historiaAtual = null;
+let editando = null;
+let filtroFavoritos = false;
+
+function salvarLocal(){
+  localStorage.setItem('historias', JSON.stringify(historias));
+}
+
+function atualizarUI(){
+  renderizarLista();
+  renderizarAcervo();
+}
+
+function mostrar(s){
+  document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
+  $(s).classList.add('active');
+}
+
+function resetFormulario(){
+  $('titulo').value = '';
+  $('genero').value = 'Terror';
+  $('fonte').value = "'UnifrakturCook', cursive";
+  $('status').value = 'Completo';
+  $('corLivro').value = '#d8b4fe';
+  $('conteudo').value = '';
+  $('imagem').value = '';
+  $('previewCor').style.color = '#d8b4fe';
+}
+
+function novaHistoria(){
+  editando = null;
+  resetFormulario();
+  $('formulario').style.display = 'block';
+  document.querySelector('.top-bar').style.display = 'none';
+  mostrar('biblioteca');
+}
+
+$('corLivro').addEventListener('input', ()=>{
+  $('previewCor').style.color = $('corLivro').value;
+});
+
+function salvarHistoria(){
+  const t = $('titulo').value.trim();
+  const c = $('conteudo').value.trim();
+
+  if(!t || !c) return alert('Preencha tudo');
+
+  const salvar = (img) => {
+    const nova = {
+      titulo: t,
+      genero: $('genero').value,
+      fonte: $('fonte').value,
+      conteudo: c,
+      data: editando !== null ? historias[editando].data : new Date().toLocaleDateString('pt-BR'),
+      status: $('status').value,
+      cor: $('corLivro').value,
+      imagem: img,
+      favorito: editando !== null ? historias[editando].favorito : false
+    };
+
+    if(editando !== null) historias[editando] = nova;
+    else historias.push(nova);
+
+    salvarLocal();
+    atualizarUI();
+
+    $('formulario').style.display = 'none';
+    document.querySelector('.top-bar').style.display = 'block';
+    editando = null;
+  };
+
+  const f = $('imagem').files[0];
+
+  if(f){
+    const r = new FileReader();
+    r.onload = e => salvar(e.target.result);
+    r.readAsDataURL(f);
+  } else {
+    salvar(editando !== null
+      ? historias[editando].imagem
+      : 'https://via.placeholder.com/250x350/2e1065/e9d5ff?text=Livro');
+  }
+}
+
+function toggleFavorito(i){
+  historias[i].favorito = !historias[i].favorito;
+  salvarLocal();
+  atualizarUI();
+}
+
+function excluirHistoria(i){
+  if(confirm('Excluir história?')){
+    historias.splice(i,1);
+    salvarLocal();
+    atualizarUI();
+    mostrar('biblioteca');
+  }
+}
+
+function mostrarFavoritos(){ filtroFavoritos = true; renderizarLista(); }
+function mostrarTodos(){ filtroFavoritos = false; renderizarLista(); }
+
+function abrirHistoria(i){
+  historiaAtual = i;
+  const h = historias[i];
+
+  $('storyTitulo').innerText = h.titulo;
+  $('storyTitulo').style.color = h.cor;
+  $('storyTitulo').style.fontFamily = h.fonte;
+
+  $('storyGenero').innerText = '🏷️ ' + h.genero;
+  $('storyGenero').style.color = h.cor;
+
+  $('storyData').innerText = '📅 ' + (h.data || 'Sem data');
+  $('storyData').style.color = h.cor;
+
+  const statusEl = $('storyStatus');
+  statusEl.innerText = '📖 ' + h.status;
+  statusEl.style.color = h.status === 'Incompleto' ? '#ef4444' : '#22c55e';
+
+  $('storyConteudo').innerText = h.conteudo;
+  $('storyConteudo').style.fontFamily = h.fonte;
+
+  $('storyImagem').src = h.imagem;
+
+  mostrar('historia');
+}
+
+function editarHistoria(){
+  const h = historias[historiaAtual];
+  editando = historiaAtual;
+
+  $('titulo').value = h.titulo;
+  $('genero').value = h.genero;
+  $('fonte').value = h.fonte;
+  $('status').value = h.status;
+  $('corLivro').value = h.cor;
+
+  $('previewCor').style.color = h.cor;
+  $('conteudo').value = h.conteudo;
+
+  $('formulario').style.display = 'block';
+  document.querySelector('.top-bar').style.display = 'none';
+
+  mostrar('biblioteca');
+}
+
+function renderizarAcervo(){
+  const area = $('listaAcervo');
+  area.innerHTML = '';
+
+  historias.forEach((h,i)=>{
+    const div = document.createElement('div');
+    div.className = 'acervo-card';
+
+    div.innerHTML = `
+      <img src="${h.imagem}" onclick="abrirHistoria(${i})">
+      <div class="book-info" onclick="abrirHistoria(${i})">
+        <h3 style="font-family:${h.fonte}">${h.titulo}</h3>
+        <small>🏷️ ${h.genero}</small>
+      </div>
+      <div class="book-actions">
+        <span class="action-btn ${h.favorito?'favorito':''}" onclick="toggleFavorito(${i})">⭐</span>
+      </div>
+    `;
+
+    area.appendChild(div);
+  });
+}
+
+function renderizarLista(){
+  const termo = $('busca').value.toLowerCase();
+  const cat = $('categoria').value.toLowerCase();
+  const statusFiltro = $('filtroStatus').value.toLowerCase();
+
+  const lista = $('lista');
+  lista.innerHTML = '';
+
+  let livros = (filtroFavoritos ? historias.filter(h=>h.favorito) : historias)
+    .filter(h => (h.titulo + h.conteudo).toLowerCase().includes(termo))
+    .filter(h => !cat || h.genero.toLowerCase() === cat)
+    .filter(h => !statusFiltro || h.status.toLowerCase() === statusFiltro);
+
+  $('contador').innerText =
+    `📚 ${livros.length} livros • ⭐ ${historias.filter(h=>h.favorito).length}`;
+
+  livros.forEach(h => {
+    const i = historias.indexOf(h);
+
+    const div = document.createElement('div');
+    div.className = 'book';
+
+    div.innerHTML = `
+      <img src="${h.imagem}" onclick="abrirHistoria(${i})">
+      <div class="book-info" onclick="abrirHistoria(${i})">
+        <h3 style="font-family:${h.fonte};color:${h.cor}">${h.titulo}</h3>
+        <small>🏷️ ${h.genero}</small>
+      </div>
+      <div class="book-actions">
+        <span class="action-btn ${h.favorito?'favorito':''}" onclick="toggleFavorito(${i})">⭐</span>
+        <span class="action-btn" onclick="historiaAtual=${i};editarHistoria()">✏️</span>
+        <span class="action-btn" onclick="excluirHistoria(${i})">🗑️</span>
+      </div>
+    `;
+
+    lista.appendChild(div);
+
+    setTimeout(ativarEfeito3D, 50);
+  });
+}
+
+atualizarUI();
+
+document.querySelectorAll('.book, .acervo-card').forEach(card => {
+
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+
+    const moveX = (x - centerX) / 10;
+    const moveY = (y - centerY) / 10;
+
+    card.style.transform = `scale(1.05) rotateX(${-moveY}deg) rotateY(${moveX}deg)`;
+    card.style.boxShadow = `${-moveX*2}px ${moveY*2}px 30px rgba(168,85,247,.5)`;
+  });
+
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+    card.style.boxShadow = '';
+  });
+
+});
+
+function ativarEfeito3D(){
+  document.querySelectorAll('.book, .acervo-card').forEach(card => {
+
+    card.onmousemove = (e) => {
+      const rect = card.getBoundingClientRect();
+
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+
+      const moveX = (x - centerX) / 10;
+      const moveY = (y - centerY) / 10;
+
+      card.style.transform = `scale(1.05) rotateX(${-moveY}deg) rotateY(${moveX}deg)`;
+      card.style.boxShadow = `${-moveX*2}px ${moveY*2}px 30px rgba(168,85,247,.5)`;
+    };
+
+    card.onmouseleave = () => {
+      card.style.transform = '';
+      card.style.boxShadow = '';
+    };
+
+  });
+}
+
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+
+let particles = [];
+
+function resize(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+function criarParticula(){
+  return {
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    size: Math.random() * 2 + 1,
+    speedY: Math.random() * 0.5 + 0.2,
+    opacity: Math.random() * 0.5 + 0.2
+  };
+}
+
+for(let i=0;i<60;i++){
+  particles.push(criarParticula());
+}
+
+function animar(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  particles.forEach(p=>{
+    p.y -= p.speedY;
+
+    if(p.y < 0){
+      p.y = canvas.height;
+      p.x = Math.random() * canvas.width;
+    }
+
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    ctx.fillStyle = `rgba(168,85,247,${p.opacity})`;
+    ctx.fill();
+  });
+
+  requestAnimationFrame(animar);
+}
+
+animar();
+
+</script>
+
+</body>
+</html>
